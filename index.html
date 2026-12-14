@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SSPARC: Stable Streaming Parallel Text-to-Motion Humanoid Robot Controller</title>
+  <meta name="description" content="SSPARC turns language instructions that arrive during execution and overlap across body parts and time into whole-body motion on a Unitree G1 humanoid.">
+  <meta property="og:title" content="SSPARC: Stable Streaming Parallel Text-to-Motion Humanoid Robot Controller">
+  <meta property="og:description" content="Streaming, multi-track text-to-motion control on a real Unitree G1.">
+  <meta property="og:image" content="media/real_stage_demo.jpg">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.175.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.175.0/examples/jsm/"}}</script>
+</head>
+<body>
+
+<nav class="nav" aria-label="Sections">
+  <div class="bar">
+    <a class="brand" href="#top">SSPARC</a>
+    <div class="links">
+      <a href="#live">Live simulation</a>
+      <a href="#real">Real robot</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#citation">Citation</a>
+    </div>
+    <a class="pill" href="#live">Try it live</a>
+  </div>
+</nav>
+
+<main id="top">
+
+  <!-- ===================== hero ===================== -->
+  <header class="hero wrap">
+    <h1 class="name"><span class="grad">SSPARC</span></h1>
+    <p class="full">Stable Streaming Parallel Text-to-Motion Humanoid Robot Controller</p>
+    <p class="authors">
+      <span>Jinyi Sun<sup>1</sup></span> <span>Zuxing Lu<sup>1</sup></span> <span>Yangsong Zhang<sup>1</sup></span>
+      <span>Han Zhou<sup>1</sup></span> <span>Kangjie Ye<sup>2</sup></span> <span>Ivan Laptev<sup>1</sup></span>
+      <span>Xingxing Zuo<sup>1*</sup></span>
+    </p>
+    <p class="affils"><span><sup>1</sup>Mohamed bin Zayed University of Artificial Intelligence</span>
+      <span><sup>2</sup>Zhejiang Chenjing Intelligent Technology Co., Ltd.</span>
+      <span><sup>*</sup>Corresponding author</span></p>
+    <div class="buttons">
+      <a class="btn off" href="#" aria-disabled="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>
+        arXiv (coming soon)
+      </a>
+      <a class="btn" href="https://github.com/Ce1estia1/SSPARC_Pub" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg>
+        Code
+      </a>
+    </div>
+    <p class="news"><b>Dec 2026</b>Code released. Paper coming soon.</p>
+
+    <div class="hero-stage">
+      <div class="clip hero-demo">
+        <div class="media hero-video">
+          <video id="hero-video" src="media/real_stage_demo.mp4" poster="media/real_stage_demo.jpg"
+                 autoplay muted loop playsinline preload="auto" aria-label="A real Unitree G1 performing a 30-second multi-track text timeline, from one side of the room to the other"></video>
+        </div>
+        <div class="side">
+          <p class="tag">Real Unitree G1 · one take</p>
+          <h3>Parallel texts in 30 seconds</h3>
+          <div class="active" id="hero-active" aria-live="polite"></div>
+          <div class="track-strip" id="hero-strip"></div>
+        </div>
+      </div>
+      <div class="clip typed-demo">
+        <div class="media typed-video">
+          <video id="typed-video" data-src="media/sim_typed_commands.mp4" poster="media/sim_typed_commands.jpg" width="1600" height="510"
+                 muted loop playsinline preload="none" aria-label="Screen recording: commands typed into a text box while the simulation runs; left the generated motion, right the tracker in MuJoCo"></video>
+          <span class="vlabel">Generated motion</span>
+          <span class="vlabel r">Tracker in MuJoCo</span>
+        </div>
+        <div class="side">
+          <div>
+            <p class="tag">Simulation · typed live · one take</p>
+            <h3>Commands typed live</h3>
+            <p class="note">Generated and tracked in real time.</p>
+          </div>
+          <div class="now">
+            <div class="active" id="typed-active" aria-live="polite"></div>
+            <div class="track-strip" id="typed-strip"></div>
+          </div>
+        </div>
+      </div>
+      <div class="overview">
+        <p class="summary">SSPARC turns language instructions that <b>arrive during execution</b> and
+          <b>overlap across body parts and time</b> into whole-body motion on a Unitree G1.</p>
+        <ul class="feats">
+          <li><b style="color:var(--blue)">Streaming</b>A new text can arrive at any time; it changes only motion not yet emitted.</li>
+          <li><b style="color:var(--lavender)">Parallel</b>Whole-body and arm texts overlap in time.</li>
+          <li><b style="color:var(--rose)">Stable</b>One whole-body tracker executes the stream and gets up after a fall.</li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== live simulation ===================== -->
+  <section id="live" class="wrap">
+    <h2 class="h2 center rv">Live simulation</h2>
+    <p class="lede center narrow rv">The tracker runs in MuJoCo inside this page. Push the robot or drag it with the mouse; it gets up and carries on.</p>
+
+    <div class="clip-tabs" role="tablist" id="live-tabs"></div>
+    <div class="clip live">
+      <div class="media live-stage" id="live-stage">
+        <canvas id="live-canvas" aria-label="Live MuJoCo simulation of the Unitree G1"></canvas>
+        <div class="live-hud"><span id="live-status">Tracking the timeline</span><span id="live-clock"></span></div>
+        <span class="live-speed" id="live-speed"></span>
+        <div class="live-cover" id="live-cover">
+          <img class="live-poster" src="media/live/poster.jpg" alt="">
+          <div class="live-bar">
+            <p class="small" id="live-note">Downloads about 50 MB (MuJoCo, onnxruntime-web, the policy). Runs on this device's CPU.</p>
+            <button class="btn" type="button" id="live-start">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <span>Start<span class="wide-only"> the simulation</span></span>
+            </button>
+            <div class="live-progress" id="live-progress"><i></i><span></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="side-head">
+          <h3 id="live-title"></h3>
+          <button type="button" class="restart" id="live-restart" aria-label="Restart the timeline">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg>
+          </button>
+        </div>
+        <div class="pushes">
+          <button type="button" data-force="300">Push 300 N</button>
+          <button type="button" data-force="600">Push 600 N</button>
+          <button type="button" data-force="1000">Push 1000 N</button>
+        </div>
+        <div class="active" id="live-active" aria-live="polite"></div>
+        <div class="track-strip" id="live-strip"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== real robot ===================== -->
+  <section id="real" class="band">
+  <div class="wrap">
+    <h2 class="h2 center rv">Real robot</h2>
+    <p class="lede center narrow rv">Motion is generated directly in robot space, with no retargeting. The tracker from simulation runs on a real Unitree G1.</p>
+
+    <div class="grid-real">
+      <figure class="tile rv">
+        <div class="media"><video data-src="media/real_streaming_commands.mp4" poster="media/real_streaming_commands.jpg" muted loop playsinline preload="none"></video></div>
+        <figcaption><b>Streamed texts</b><span>Texts arrive while the robot moves.</span></figcaption>
+      </figure>
+      <figure class="tile rv">
+        <div class="media"><video data-src="media/real_getup_from_prone.mp4" poster="media/real_getup_from_prone.jpg" muted loop playsinline preload="none"></video></div>
+        <figcaption><b>Tracking from any state</b><span>From lying prone straight into a T-pose.</span></figcaption>
+      </figure>
+      <figure class="tile wide rv">
+        <div class="media"><video data-src="media/real_push_recovery.mp4" poster="media/real_push_recovery.jpg" muted loop playsinline preload="none"></video></div>
+        <figcaption><b>Recovery from falls</b><span>Kicked down, it gets up and resumes tracking.</span></figcaption>
+      </figure>
+    </div>
+  </div>
+  </section>
+
+  <!-- ===================== method ===================== -->
+  <section id="method">
+  <div class="wrap">
+    <h2 class="h2 center rv">Method</h2>
+
+    <figure class="figure boxed rv">
+      <img src="img/fig2_method.png" width="2400" height="1270" alt="Method figure: causal part autoencoder, part-aware rectified flow with per-token noise, streaming denoising, and the tracker trained with a world model" loading="lazy">
+    </figure>
+
+    <div class="two">
+      <div class="panel rv">
+        <p class="tag" style="color:var(--blue)">Generator</p>
+        <ul class="keys" style="--key:var(--blue)">
+          <li>Causal part autoencoder</li>
+          <li>Rectified flow with per-token noise</li>
+          <li>Streaming denoising</li>
+        </ul>
+      </div>
+      <div class="panel rv">
+        <p class="tag" style="color:var(--rose)">Tracker</p>
+        <ul class="keys" style="--key:var(--rose)">
+          <li>World-model training</li>
+          <li>Fall recovery blended with tracking</li>
+          <li>Fall-state curriculum</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  </section>
+
+  <!-- ===================== results ===================== -->
+  <section id="results" class="band">
+  <div class="wrap">
+    <h2 class="h2 center rv">Results</h2>
+
+    <div class="strip rv">
+      <div><span class="k">Text–motion R@3</span><span class="v">0.866</span><span class="s">ground truth 0.876 · next best 0.564</span></div>
+      <div><span class="k">Executed without failure</span><span class="v">97.1<small> %</small></span><span class="s">highest of all generator–executor pairs tested</span></div>
+      <div><span class="k">Tracking error</span><span class="v">18.0<small> mm</small></span><span class="s">SONIC 23.2 mm · success 96.5 vs 88.4 %</span></div>
+    </div>
+
+    <div class="panel rv" style="margin-top:22px">
+      <div class="table-wrap">
+        <table class="res">
+          <caption>Text following in G1 space
+            <span>HumanML3D test set (3,711 items) in G1 space; one evaluator scores every method.</span></caption>
+          <thead><tr><th>Method</th><th>FID ↓</th><th>R@1 ↑</th><th>R@2 ↑</th><th>R@3 ↑</th><th>MM-Dist ↓</th></tr></thead>
+          <tbody>
+            <tr class="gt"><td>Ground truth</td><td>0.000</td><td>0.641</td><td>0.809</td><td>0.876</td><td>0.718</td></tr>
+            <tr class="ours"><td>SSPARC (ours)</td><td class="best">0.015</td><td class="best">0.638</td><td class="best">0.799</td><td class="best">0.866</td><td class="best">0.708</td></tr>
+            <tr><td>Kimodo-G1</td><td>0.621</td><td>0.346</td><td>0.486</td><td>0.564</td><td>1.218</td></tr>
+            <tr><td>ARDY-G1</td><td>0.630</td><td>0.341</td><td>0.482</td><td>0.561</td><td>1.217</td></tr>
+            <tr><td>TextOp</td><td>0.738</td><td>0.202</td><td>0.300</td><td>0.362</td><td>1.318</td></tr>
+            <tr><td>ADAPT</td><td>0.676</td><td>0.055</td><td>0.104</td><td>0.148</td><td>1.361</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel rv" style="margin-top:22px">
+      <div class="table-wrap">
+        <table class="res">
+          <caption>Executed in physics
+            <span>173 items of the same test set, executed on a simulated G1 (MuJoCo). Success: no frame with a mean body
+              error above 0.5 m; errors over successful items.</span></caption>
+          <thead><tr><th>Generator</th><th>Executor</th><th>Success ↑</th><th>E<sub>mpjpe</sub> (mm) ↓</th><th>Falls ↓</th></tr></thead>
+          <tbody>
+            <tr class="ours"><td>SSPARC (ours)</td><td>our tracker</td><td class="best">97.1 %</td><td class="best">16.8</td><td>3.5 %</td></tr>
+            <tr><td>Kimodo-G1</td><td>our tracker</td><td>95.4 %</td><td>19.1</td><td>2.3 %</td></tr>
+            <tr><td>ARDY-G1</td><td>our tracker</td><td>93.1 %</td><td>18.0</td><td>2.3 %</td></tr>
+            <tr><td>TextOp</td><td>TextOp tracker</td><td>89.6 %</td><td>23.5</td><td>1.2 %</td></tr>
+            <tr><td>TimelineControl (human)</td><td>GMR + our tracker</td><td>93.1 %</td><td>21.2</td><td>0.6 %</td></tr>
+            <tr><td>TimelineControl (human)</td><td>SONIC</td><td>85.5 %</td><td>41.6</td><td>1.2 %</td></tr>
+            <tr><td>ADAPT</td><td>itself (closed loop)</td><td>–</td><td>–</td><td>16.2 %</td></tr>
+            <tr class="gt"><td>Ground truth (G1)</td><td>our tracker</td><td>96.5 %</td><td>18.0</td><td>2.3 %</td></tr>
+            <tr class="gt"><td>Ground truth (G1)</td><td>SONIC</td><td>88.4 %</td><td>23.2</td><td>1.7 %</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="small center rv" style="margin-top:18px">Results from the paper under review; final numbers may change.</p>
+  </div>
+  </section>
+
+  <!-- ===================== citation ===================== -->
+  <section id="citation" class="narrow">
+    <h2 class="h2 center rv">Citation</h2>
+    <p class="lede center rv">BibTeX will be added once the preprint is on arXiv.</p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">Page layout after the SuperMimic and BFM-Zero project pages. Videos are muted.</div>
+</footer>
+
+<script src="assets/js/stage.js"></script>
+<script src="assets/js/typed.js"></script>
+<script src="assets/js/main.js"></script>
+<script type="module" src="assets/js/live_sim.js"></script>
+</body>
+</html>
